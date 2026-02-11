@@ -1,0 +1,182 @@
+spring:
+  application:
+    name: bank-backend
+
+  # Oracle Database Configuration (Default for Localhost)
+  datasource:
+    url: jdbc:oracle:thin:@localhost:1521:xe?oracle.jdbc.timezoneAsRegion=false
+    username: ${DB_USERNAME:BANK_ADMIN}
+    password: ${DB_PASSWORD:BankSecure2024}
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-init-sql: "ALTER SESSION SET TIME_ZONE='Asia/Kolkata'"
+
+  # JPA Configuration
+  jpa:
+    database-platform: org.hibernate.dialect.Oracle12cDialect
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          time_zone: Asia/Kolkata
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+
+  # File Upload Configuration
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+      file-size-threshold: 2KB
+
+  # Mail Configuration
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:your-email@gmail.com}
+    password: ${MAIL_PASSWORD:your-app-password}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+
+# Server Configuration
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /api
+  error:
+    include-message: always
+    include-binding-errors: always
+  # SSL Configuration (for HTTPS)
+  ssl:
+    enabled: ${SSL_ENABLED:false}
+    key-store: ${SSL_KEYSTORE:classpath:keystore.p12}
+    key-store-password: ${SSL_KEYSTORE_PASSWORD:changeit}
+    key-store-type: PKCS12
+    key-alias: bankapp
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:5Nf8K9mP2qR7tV4wX6yZ1aB3cD5eF7gH9jK0lM2nO4pQ6rS8tU0vW2xY4zA6bC8dE0fG2hI4jK6lM8nP0qR2sT4uV6wX8yZ0aB1cC2dD3eE4fF5gG6hH7iI8jJ9kK}
+  expiration: ${JWT_EXPIRATION:86400000}  # 24 hours
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}  # 7 days
+
+# File Storage
+file:
+  upload-dir: ${FILE_UPLOAD_DIR:./uploads}
+  kyc-dir: ${FILE_KYC_DIR:./uploads/kyc}
+  video-kyc-dir: ${FILE_VIDEO_KYC_DIR:./uploads/video-kyc}
+  profile-dir: ${FILE_PROFILE_DIR:./uploads/profiles}
+
+# SMS Configuration (Twilio)
+twilio:
+  account-sid: ${TWILIO_ACCOUNT_SID:your-account-sid}
+  auth-token: ${TWILIO_AUTH_TOKEN:your-auth-token}
+  phone-number: ${TWILIO_PHONE_NUMBER:+1234567890}
+
+# Application Configuration
+app:
+  # SMS Settings
+  sms:
+    enabled: ${SMS_ENABLED:false}
+
+  # CORS Settings
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://localhost:3000}
+    allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+    allowed-headers: "*"
+    allow-credentials: true
+    max-age: 3600
+
+  # Rate Limiting Settings
+  rate-limit:
+    login-attempts-per-minute: ${RATE_LIMIT_LOGIN:5}
+    otp-requests-per-5-minutes: ${RATE_LIMIT_OTP:3}
+    general-requests-per-minute: ${RATE_LIMIT_GENERAL:100}
+
+  # Security Settings
+  security:
+    max-failed-attempts: 3
+    account-lock-duration: 86400000  # 24 hours
+    session-timeout: 1800000  # 30 minutes
+    otp-expiry-minutes: 10
+    reset-token-expiry-minutes: 30
+
+  # Development Mode
+  dev-mode: ${DEV_MODE:true}  # Set to false in production
+
+# Logging
+logging:
+  level:
+    com.bank: ${LOG_LEVEL:DEBUG}
+    org.springframework.security: ${LOG_LEVEL:DEBUG}
+    org.hibernate.SQL: ${LOG_LEVEL:DEBUG}
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: ${LOG_FILE:logs/bank-backend.log}
+    max-size: 10MB
+    max-history: 30
+
+# Management Endpoints (Actuator)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+---
+# PostgreSQL Profile (for AWS)
+spring:
+  config:
+    activate:
+      on-profile: postgres
+
+  # PostgreSQL Database Configuration
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/bankdb}
+    username: ${SPRING_DATASOURCE_USERNAME:bank_admin}
+    password: ${SPRING_DATASOURCE_PASSWORD:Postgres123!}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # JPA Configuration for PostgreSQL
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          time_zone: UTC
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
