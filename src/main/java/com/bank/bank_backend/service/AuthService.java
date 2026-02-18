@@ -142,13 +142,12 @@ public class AuthService {
                 throw new UnauthorizedException("Invalid credentials");
             }
 
-            if (!inputHash.equals(user.getMpinHash())) {
+            if (!calculatedHash.equals(storedHash)) {
                 user.setFailedLoginAttempts(user.getFailedLoginAttempts() + 1);
                 userRepository.save(user);
                 log.error("MPIN verification failed!");
                 throw new UnauthorizedException("Invalid credentials");
             }
-
             // Success - reset failed attempts
             user.setFailedLoginAttempts(0);
             user.setLastLogin(LocalDateTime.now());

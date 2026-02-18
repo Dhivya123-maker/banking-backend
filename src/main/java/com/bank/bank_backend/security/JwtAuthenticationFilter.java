@@ -29,14 +29,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     // Public endpoints that don't require authentication
     private static final List<String> PUBLIC_URLS = Arrays.asList(
-            "/api/auth/login",
-            "/api/auth/register",
-            "/api/auth/send-otp",
-            "/api/auth/verify-otp",
-            "/api/auth/forgot-mpin",
-            "/api/auth/reset-mpin",
+            "/auth/login",
+            "/auth/register",
+            "/auth/send-otp",
+            "/auth/verify-otp",
+            "/auth/forgot-mpin",
+            "/auth/reset-mpin",
             "/actuator/health",
-            "/api/",
             "/error"
     );
 
@@ -49,6 +48,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             String path = request.getRequestURI();
+
+            // Remove context path if present
+            String contextPath = request.getContextPath();
+            if (contextPath != null && !contextPath.isEmpty() && path.startsWith(contextPath)) {
+                path = path.substring(contextPath.length());
+            }
 
             // Skip JWT validation for public endpoints
             if (isPublicEndpoint(path)) {
@@ -63,7 +68,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (StringUtils.hasText(jwt) && jwtTokenProvider.validateToken(jwt)) {
                 Long userId = jwtTokenProvider.getUserIdFromToken(jwt);
 
-                // For simplicity, we'll just set the authentication without UserDetails
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(userId, null, null);
 
